@@ -1,0 +1,6 @@
+kind,key,county_name,verified,note
+admin2,Ijara,Garissa,false,Old district name; believed to lie in Garissa County. Verify against county boundaries.
+admin2,Meru North,Meru,false,Old district name; believed to lie in Meru County. Verify.
+admin2,Meru South,Tharaka-Nithi,false,Old district name; believed to lie in Tharaka-Nithi County. Verify.
+admin2,Moyale,Marsabit,false,Old district name; believed to lie in Marsabit County. Verify.
+market,Hola (Tana River),Tana River,false,Market has no admin or coordinates in the WFP file; Hola is believed to be in Tana River County. Verify.

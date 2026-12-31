@@ -1,0 +1,12 @@
+raw_dir: data/raw
+files:
+  wfp_prices: wfp/wfp_food_prices_ken.csv
+  rainfall: hdx/ken-rainfall-subnat-full.csv
+  ndvi: hdx/ken-ndvi-subnat-full.csv
+  county_anomaly: chirps/subnational_anomaly_statistics.csv
+  power_csv: power/POWER_Regional_Daily_20250301_20260301_004d70S_005d00N_033d90E_041d90E_UTC.csv  # optional
+seeds:
+  overrides: seeds/market_county_overrides.csv
+  seasons: seeds/chirps_seasons.csv
+warehouse_path: data/warehouse/agri.duckdb
+reports_dir: reports

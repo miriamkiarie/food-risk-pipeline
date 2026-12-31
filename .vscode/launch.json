@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Debug: batch pipeline", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/scripts/run_pipeline.py", "args": ["batch"], "console": "integratedTerminal" },
+    { "name": "Debug: stream", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/scripts/run_pipeline.py", "args": ["stream"], "console": "integratedTerminal" },
+    { "name": "Debug: current test file", "type": "debugpy", "request": "launch", "module": "pytest",
+      "args": ["${file}", "-x", "-q"], "console": "integratedTerminal" }
+  ]
+}

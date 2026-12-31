@@ -1,0 +1,7 @@
+duckdb
+httpx
+pandas
+pyyaml
+shapely
+dagster
+dagster-webserver

@@ -1,0 +1,13 @@
+data/
+reports/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+*.duckdb
+*.jsonl
+*.offset
+
+.dagster/
+tmp*/

@@ -1,0 +1,19 @@
+# NASA POWER daily regional download for Kenya. Edit, then:
+#   python scripts/fetch_power.py --config configs/power.yaml            (plan only, nothing downloaded)
+#   python scripts/fetch_power.py --config configs/power.yaml --go       (download)
+bbox:                       # same box as the first download
+  lat_min: -4.7
+  lat_max: 5.0
+  lon_min: 33.9
+  lon_max: 41.9
+parameters: [PRECTOTCORR]   # ONE parameter per request. Each extra parameter multiplies the requests.
+community: AG
+start: "1981-01-01"         # POWER daily data begins 1981-01-01
+end: auto                   # auto = last day of the previous month
+tile_degrees: 4.5           # largest box per request; run --probe to test larger ones
+request_delay_seconds: 3.0
+max_retries: 5
+timeout_seconds: 120
+stop_after_consecutive_failures: 4
+raw_dir: data/raw/power
+interim_dir: data/interim

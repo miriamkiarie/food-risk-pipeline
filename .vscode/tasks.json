@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Run tests", "type": "shell", "command": "make test", "group": "test" },
+    { "label": "Run batch pipeline", "type": "shell", "command": "make batch", "group": { "kind": "build", "isDefault": true } },
+    { "label": "Run simulated stream", "type": "shell", "command": "make stream" },
+    { "label": "Open Dagster UI", "type": "shell", "command": "make ui", "isBackground": true,
+      "problemMatcher": [] },
+    { "label": "Lint and security", "type": "shell", "command": "make lint && make security" }
+  ]
+}
