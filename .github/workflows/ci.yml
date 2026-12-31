@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -28,3 +32,46 @@ jobs:
         run: pytest -q
       - name: Dependency vulnerability audit
         run: pip-audit -r requirements-dev.lock --require-hashes --disable-pip
+
+  # Runs only if every check above passed. Builds the image, starts it, and tries it like a user would.
+  # Only a push to main is published, and what is published is the exact image that was just tried.
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/miriamkiarie/food-risk-pipeline
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: >-
+          docker build -t "$IMAGE:test"
+          --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+      - name: Smoke test
+        run: |
+          # 1. The streaming half runs inside the image, on SIMULATED events.
+          docker run --rm --entrypoint python "$IMAGE:test" -c "import pathlib, yaml; from foodrisk import pipeline; print(pipeline.run_stream(yaml.safe_load(open('configs/warehouse.yaml')), pathlib.Path('/tmp/run')))"
+          # 2. Lambda can find the handler. There is no bucket here, so it must stop and name the missing setting.
+          docker run -d --name app -p 127.0.0.1:9000:8080 "$IMAGE:test"
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors -d '{}' \
+            http://127.0.0.1:9000/2015-03-31/functions/function/invocations | tee answer.json
+          grep -q PIPELINE_BUCKET answer.json
+      - name: Show the container log if something failed
+        if: failure()
+        run: docker logs app
+      - name: Publish
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for tag in "sha-${GITHUB_SHA::12}" latest; do
+            docker tag "$IMAGE:test" "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done

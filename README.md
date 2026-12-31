@@ -1,5 +1,7 @@
 # Food Risk Pipeline (Kenya)
 
+[![ci](https://github.com/miriamkiarie/food-risk-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/miriamkiarie/food-risk-pipeline/actions/workflows/ci.yml)
+
 **Question:** which counties may see staple food price rises next, given recent prices, rainfall and vegetation?
 
 **The result in one line:** of 24 price series recent enough to judge, 4 are flagged, all in Turkana: sorghum, dry beans, milk and rice are
@@ -39,9 +41,27 @@ flowchart LR
 ## Checked (31 December 2026)
 56 tests, ruff and bandit clean, hash-pinned lock files. Run on the real files: 24 of 24 integrity checks passed; risk table has 24 current series, 4 flagged (all Turkana: September rainfall 57.5 percent of average, prices up 10 to 26 percent over 3 months).
 
+## How changes get shipped (CI/CD)
+
+```mermaid
+flowchart LR
+  P[Push] --> C[Style, security scan,<br/>tests, known-vulnerability check]
+  C -- all pass --> B[Build the image]
+  B --> T[Start it and try it]
+  T -- main branch only --> R[(Image store,<br/>tagged with the commit)]
+  C -- any fail --> X[Stop]
+  T -- fail --> X
+```
+
+The steps are in [.github/workflows/ci.yml](.github/workflows/ci.yml). The trial run processes 200 SIMULATED price reports inside the image, then calls the AWS Lambda handler and checks that it stops with a clear message, because no storage bucket is set.
+The image that was tried is the one that gets published, as `ghcr.io/miriamkiarie/food-risk-pipeline`, tagged `latest` and `sha-` plus the first
+12 characters of the commit. To go back to an older version, run the older tag. It has not been run on AWS.
+
+This image is for AWS Lambda, which only reads from Amazon's own image store (ECR), so using it there needs one more copy step: [docs/cloud_runbook.md](docs/cloud_runbook.md).
+
 ## Known limits
 - Freshness uses file modification time; a better check reads the newest data date.
 - Some rainfall percentages look extreme (Garissa 470 percent): check the HDX file for preliminary values before relying on them.
 - Market-to-county uses names and 10 unverified overrides until the boundary check is run.
 - Single FileQueue consumer; no Redpanda adapter yet.
-- The Dagster UI, Docker and AWS steps beyond the unit tests have not been run yet.
+- The Dagster UI has not been run yet. The Lambda image is built and tried on GitHub, but has never run on AWS.
